@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>タスク一覧</title>
+    <style>
+        ul {
+            display: flex;
+            flex-direction: column-reverse;
+            list-style: none;
+        }
+
+        .comment {
+            background-color: #f2f2f2;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task {
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .timestamp {
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .deadline {
+            font-size: 14px;
+            color: blue;
+        }
+
+        .comment-text {
+            flex: 1;
+            margin: 10px 0;
+        }
+
+        .edit-button, .complete-button {
+            margin-left: 10px;
+        }
+
+        .edit-comment-input {
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>タスク一覧</h1>
+    <form>
+      <input id="taskInput" placeholder="タスクを入力してください">
+        <br>
+        <input type="date" id="deadlineInput" class="deadline-input">
+        <br>
+        <textarea id="commentInput" placeholder="メモを入力してください"></textarea>
+        <br>
+        <input type="submit" value="投稿">
+    </form>
+    <ul id="commentList"></ul>
+
+    <script>
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const taskInput = document.getElementById("taskInput");
+            const taskText = taskInput.value;
+            const commentInput = document.getElementById("commentInput");
+            const commentText = commentInput.value;
+            const deadlineInput = document.getElementById("deadlineInput");
+            const deadlineText = deadlineInput.value;
+            const timestamp = new Date().toLocaleString();
+
+            const commentItem = createCommentItem(taskText, commentText, deadlineText, timestamp);
+
+            const commentList = document.getElementById("commentList");
+            commentList.appendChild(commentItem);
+
+            taskInput.value = "";
+            commentInput.value = "";
+            deadlineInput.value = "";
+        }
+
+        function createCommentItem(task, comment, deadline, timestamp) {
+            const commentItem = document.createElement("li");
+            commentItem.className = "comment";
+            commentItem.innerHTML = `
+                <div>
+                    <span class="task">${task}</span>
+                    <span class="timestamp">${timestamp}</span>
+                    <p class="deadline">${deadline}</p>
+                </div>
+                <div>
+                    <p class="comment-text">${comment}</p>
+                    <button class="edit-button">編集</button>
+                    <button class="complete-button">完了</button>
+                </div>`;
+
+            const editButton = commentItem.querySelector(".edit-button");
+            const completeButton = commentItem.querySelector(".complete-button");
+
+            const taskElement = commentItem.querySelector(".task");
+            const commentTextElement = commentItem.querySelector(".comment-text");
+            const deadlineElement = commentItem.querySelector(".deadline");
+
+            editButton.addEventListener("click", function() {
+                taskElement.contentEditable = true;
+                commentTextElement.contentEditable = true;
+                deadlineElement.contentEditable = true;
+
+                taskElement.focus();
+            });
+
+            completeButton.addEventListener("click", function() {
+                commentItem.remove();
+            });
+
+            return commentItem;
+        }
+
+        const form = document.querySelector("form");
+        form.addEventListener("submit", handleFormSubmit);
+    </script>
+</body>
+</html>
